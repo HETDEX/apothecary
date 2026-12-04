@@ -1569,7 +1569,7 @@ def build_ssr_shot_h5(shot_fn, elixer_fn=None):#, outfn=None):
 
 
         PEXPTIMES = []
-        UT_Str = []
+        UT_Str = [] #notice the case UT_Str (this list) vs ut_str (single read)
         TOTAL_EXPS = 0
 
         try:
@@ -1604,7 +1604,10 @@ def build_ssr_shot_h5(shot_fn, elixer_fn=None):#, outfn=None):
                         #we assume the UT and PEXPTIME are the SAME for all headers for a given exposure number
                         if ut_str is None:
                             try:
-                                ut_str = hdu[0].header['UT']
+                                try:
+                                    ut_str = hdu[0].header['UT'].decode("utf-8")
+                                except:
+                                    ut_str = hdu[0].header['UT']
                                 UT_Str.append(ut_str)
                             except:
                                 pass
