@@ -39,5 +39,9 @@ fi
 
 
 echo Configuration file $CFG
-vdrp_astrom --logfile $LOG -c $CFG $NIGHT $SHOT $RA $DEC $TRACK -t all --fplane_txt /scratch/03261/polonius/single_shot/science_reductions/vdrp/fplane/fp$FP
+#old python script call
+#vdrp_astrom --logfile $LOG -c $CFG $NIGHT $SHOT $RA $DEC $TRACK -t all --fplane_txt /scratch/03261/polonius/single_shot/science_reductions/vdrp/fplane/fp$FP
+VDRP_ASTROM_PATH="replace_me"
+python3 $VDRP_ASTROM_PATH --logfile $LOG -c $CFG $NIGHT $SHOT $RA $DEC $TRACK -t all --fplane_txt $FP
+
 rclean $NIGHT $SHOT

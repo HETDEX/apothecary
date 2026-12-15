@@ -3981,8 +3981,7 @@ class ReducedVIRUSShot(tables.IsDescription):  # Shot table
     expnum = tables.Int32Col((3))
     exptime = tables.Float32Col((3))
     darktime = tables.Float32Col((3))
-    mjd = tables.Float64Col(
-        (3))  # (start time of 1st dither) this really should be float64 ... otherwise is limited to 160s resolution
+    mjd = tables.Float64Col((3))  # (start time of 1st dither) this really should be float64 ... otherwise is limited to 160s resolution
     fwhm_virus = tables.Float32Col()
     fwhm_virus_err = tables.Float32Col()
     response_4540 = tables.Float32Col()  # normalized for 360s

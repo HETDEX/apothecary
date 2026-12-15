@@ -42,7 +42,8 @@ Error control (at least for now) is deliberately limited as I want no hidden err
 # 1.0.20 updates to initial setup (locking), protection for CoaddImages (when exposures do not exist), flush logging
 # 1.0.21 if virus*.tar copy stalls or is old, the requesting lock to copy can forcibly reset and take over
 # 1.0.22 add --limit_queue_elixer
-__version__ = '1.0.22'
+# 1.0.23 remove hetdexshuffle
+__version__ = '1.0.23a'
 
 import numpy as np
 import sys
@@ -163,6 +164,7 @@ karlhome = "/home1/00115/gebhardt"
 hetdex_projects_path = "/scratch/projects/hetdex/"
 elixer_path = os.path.dirname(importlib.util.find_spec("elixer").origin)
 hetdex_api_path = os.path.dirname(importlib.util.find_spec("hetdex_api").origin)
+vdrp_src_path = os.path.dirname(importlib.util.find_spec("vdrp").origin)
 #there is an extra "hetdex_api" at the end that points into the lower level directory for that.
 #h5tools is actually a sibling
 hetdex_api_path = "/".join(hetdex_api_path.split("/")[0:-1])
@@ -352,6 +354,9 @@ class Config:
     gettar_fn: str =  ""  # the runs* or runt* file from karlgettar folder with the date, shot, exp data
     starcat_ast = "gaia" #gaia, sdss, panstarrs   for Astrometry
     starcat_cal = "sdss" #gaia, sdss, panstarrs   for FluxCalibration
+    attempted_gaia = False
+    attempted_dsss = False
+    attempted_panstarrs = False
 
     orig_stdout = None
     orig_stderr = None
@@ -4147,8 +4152,13 @@ def initial_setup(cfg):
         system_command(cfg, f"sed -i s#/scratch/03261/polonius/science_reductions#{cfg.cwd}# vdrp/vdrp.config.panstarrs")
 
         system_command(cfg, f"sed -i s#/scratch/00115/gebhardt#{cfg.cwd}# vdrp/shifts/runsh1")
+        system_command(cfg,f"sed -i s#VDRP_ASTROM_PATH=\"replace_me\"#VDRP_ASTROM_PATH=\"{vdrp_src_path}/astrometry.py\"# vdrp/shifts/runsh1")
         system_command(cfg, f"sed -i s#/scratch/03261/polonius/science_reductions#{cfg.cwd}# vdrp/shifts/runsh2")
+        system_command(cfg,f"sed -i s#VDRP_ASTROM_PATH=\"replace_me\"#VDRP_ASTROM_PATH=\"{vdrp_src_path}/astrometry.py\"# vdrp/shifts/runsh2")
+
+        #run_shifts (the version in local_script_repo/vdrp/shifts/run_shifts.sh)
         system_command(cfg, f"sed -i s#/scratch/03261/polonius/single_shot/science_reductions#{cfg.cwd}# vdrp/shifts/run_shifts.sh")
+        system_command(cfg, f"sed -i s#VDRP_ASTROM_PATH=\"replace_me\"#VDRP_ASTROM_PATH=\"{vdrp_src_path}/astrometry.py\"# vdrp/shifts/run_shifts.sh")
 
         #vdrp: need the runshifts for the shot (from karlgettar)
         #e.g. run_shifts.sh 20240730 009 16.317927 33.689304 1
@@ -5002,6 +5012,7 @@ def run_vdrp(cfg):
         #command is based on rta.YYYYMM
         #run_shifts 20240730 009 16.317927 33.689304 1  20240730 GAIA
         fail_gaia = False
+        cfg.attempted_gaia = True
         log(f"[{cfg.datevshot}] VDRP: GAIA")
         try:
             with open(f"rta.{cfg.datevshot[0:6]}", "r") as rta:
@@ -5032,6 +5043,7 @@ def run_vdrp(cfg):
         #command is based on rta.YYYYMM
         #run_shifts 20240730 009 16.317927 33.689304 1  20240730 SDSS
         fail_sdss = False
+        cfg.attempted_sdss = True
         log(f"[{cfg.datevshot}] VDRP: SDSS")
         try:
             with open(f"rta.{cfg.datevshot[0:6]}", "r") as rta:
@@ -5144,6 +5156,7 @@ def run_vdrp(cfg):
     #always third
     if do_panstarrs or (fail_gaia and fail_sdss):
         #PanSTARRS
+        cfg.attempted_panstarrs = True
         log(f"[{cfg.datevshot}] VDRP: PANSTARRS")
         try:
             with open(f"rta.{cfg.datevshot[0:6]}","r") as rta:
@@ -5214,14 +5227,20 @@ def check_vdrp(cfg):
     if os.path.exists(os.path.join(cfg.cwd, f"vdrp/shifts/dithall.gaia")):
         log(f"[{cfg.datevshot}] VDRP: GAIA [Pass]")
     else:
-        log(f"[{cfg.datevshot}] VDRP: GAIA [FAIL]")
+        if cfg.attempted_gaia:
+            log(f"[{cfg.datevshot}] VDRP: GAIA [FAIL]")
+        else:
+            log(f"[{cfg.datevshot}] VDRP: GAIA [not attempted]")
         fail_gaia = True
 
     # check the dithall.sdss exists
     if os.path.exists(os.path.join(cfg.cwd, f"vdrp/shifts/dithall.sdss")):
         log(f"[{cfg.datevshot}] VDRP: SDSS [Pass]")
     else:
-        log(f"[{cfg.datevshot}] VDRP: SDSS [FAIL]")
+        if cfg.attempted_sdss:
+            log(f"[{cfg.datevshot}] VDRP: SDSS [FAIL]")
+        else:
+            log(f"[{cfg.datevshot}] VDRP: SDSS [not attempted]")
         fail_sdss = True
 
     # check the dithall.panstarrs exists (this might not have been run, so it may be okay if it did not)
@@ -5229,11 +5248,11 @@ def check_vdrp(cfg):
         log(f"[{cfg.datevshot}] VDRP: PanSTARRs [Pass]")
     else:
         fail_panstarrs = True
-        if (fail_gaia and fail_sdss):
+        if cfg.attempted_panstarrs: #(fail_gaia and fail_sdss):
             log(f"[{cfg.datevshot}] VDRP: PanSTARRs [FAIL]")
         else:
             #maybe it just was not set to run
-            log(f"[{cfg.datevshot}] VDRP: PanSTARRs not found.")
+            log(f"[{cfg.datevshot}] VDRP: PanSTARRs [not attempted]") #not found.")
 
     if fail_gaia and fail_sdss and fail_panstarrs:
         return -1
