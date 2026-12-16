@@ -4152,13 +4152,13 @@ def initial_setup(cfg):
         system_command(cfg, f"sed -i s#/scratch/03261/polonius/science_reductions#{cfg.cwd}# vdrp/vdrp.config.panstarrs")
 
         system_command(cfg, f"sed -i s#/scratch/00115/gebhardt#{cfg.cwd}# vdrp/shifts/runsh1")
-        system_command(cfg,f"sed -i s#VDRP_ASTROM_PATH=\"replace_me\"#VDRP_ASTROM_PATH=\"{vdrp_src_path}/astrometry.py\"# vdrp/shifts/runsh1")
+        system_command(cfg,f"sed -i s#VDRP_ASTROM_PATH=\\\"replace_me\\\"#VDRP_ASTROM_PATH=\"{vdrp_src_path}/astrometry.py\"# vdrp/shifts/runsh1")
         system_command(cfg, f"sed -i s#/scratch/03261/polonius/science_reductions#{cfg.cwd}# vdrp/shifts/runsh2")
-        system_command(cfg,f"sed -i s#VDRP_ASTROM_PATH=\"replace_me\"#VDRP_ASTROM_PATH=\"{vdrp_src_path}/astrometry.py\"# vdrp/shifts/runsh2")
+        system_command(cfg,f"sed -i s#VDRP_ASTROM_PATH=\\\"replace_me\\\"#VDRP_ASTROM_PATH=\"{vdrp_src_path}/astrometry.py\"# vdrp/shifts/runsh2")
 
         #run_shifts (the version in local_script_repo/vdrp/shifts/run_shifts.sh)
         system_command(cfg, f"sed -i s#/scratch/03261/polonius/single_shot/science_reductions#{cfg.cwd}# vdrp/shifts/run_shifts.sh")
-        system_command(cfg, f"sed -i s#VDRP_ASTROM_PATH=\"replace_me\"#VDRP_ASTROM_PATH=\"{vdrp_src_path}/astrometry.py\"# vdrp/shifts/run_shifts.sh")
+        system_command(cfg, f"sed -i s#VDRP_ASTROM_PATH=\\\"replace_me\\\"#VDRP_ASTROM_PATH=\"{vdrp_src_path}/astrometry.py\"# vdrp/shifts/run_shifts.sh")
 
         #vdrp: need the runshifts for the shot (from karlgettar)
         #e.g. run_shifts.sh 20240730 009 16.317927 33.689304 1
