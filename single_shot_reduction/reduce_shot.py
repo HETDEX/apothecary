@@ -355,7 +355,7 @@ class Config:
     starcat_ast = "gaia" #gaia, sdss, panstarrs   for Astrometry
     starcat_cal = "sdss" #gaia, sdss, panstarrs   for FluxCalibration
     attempted_gaia = False
-    attempted_dsss = False
+    attempted_sdss = False
     attempted_panstarrs = False
 
     orig_stdout = None
