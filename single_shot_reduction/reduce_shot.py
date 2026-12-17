@@ -3792,6 +3792,35 @@ def copy_het_raw_file(cfg):
 
     return rc
 
+
+def update_system_path(cfg):
+    """
+    update the system path
+    (initially for our stripped down and modified version of hetdex_shuffle, but could be for other future purposes)
+
+    only persists/applies to THIS process and any children it creates
+
+    :param cfg:
+    :return:
+    """
+
+    rc = -1
+    try:
+
+        add_path = os.path.join(cfg.cwd_orig,LocalScriptRepo,"bin")
+        log(f"[{cfg.datevshot}] adding to PATH: {add_path}")
+        os.environ["PATH"] = add_path + os.pathsep + os.environ.get("PATH", "")
+
+        add_path = os.path.join(cfg.cwd_orig,LocalScriptRepo,"shuffle")
+        log(f"[{cfg.datevshot}] adding to PYTHONPATH: {add_path}")
+        os.environ["PYTHONPATH"] = add_path + os.pathsep + os.environ.get("PYTHONPATH", "")
+
+        rc = 0
+    except:
+        log(f"[{cfg.datevshot}] Exception in update_system_path: {traceback.format_exc()}")
+
+    return rc
+
 def initial_setup(cfg):
     """
     copy from script repo(s)
@@ -4087,7 +4116,9 @@ def initial_setup(cfg):
         try:
             shutil.copy2(os.path.join(cfg.scriptdir, "rfixspec"), ".")
             shutil.copytree(os.path.join(cfg.scriptdir, "sciscripts"), ".", dirs_exist_ok=True)
-            shutil.copytree(os.path.join(cfg.scriptdir,"vdrp"), "vdrp", dirs_exist_ok=True)
+            shutil.copytree(os.path.join(cfg.scriptdir, "shuffle"), "shuffle", dirs_exist_ok=True)
+            shutil.copytree(os.path.join(cfg.scriptdir, "bin"), "bin", dirs_exist_ok=True)
+            shutil.copytree(os.path.join(cfg.scriptdir, "vdrp"), "vdrp", dirs_exist_ok=True)
             shutil.copytree(os.path.join(cfg.scriptdir, "detect"), "detect", dirs_exist_ok=True)
             shutil.copytree(os.path.join(cfg.scriptdir, "getcen"), "getcen", dirs_exist_ok=True)
             shutil.copytree(os.path.join(cfg.scriptdir, "alldet"), "alldet", dirs_exist_ok=True)
@@ -9046,6 +9077,12 @@ if do_initial_setup:
         Quit(cfg,rc,"Could not complete initial setup.",do_write_status=False,do_write_summary=False)
 
     get_local_ra_dec(cfg) #base info, but most will be overwritten as we go
+
+
+#eitherway, update the paths
+rc = update_system_path(cfg)
+if rc < 0:
+    Quit(cfg, rc, "Could not complete setup. Could not update environment PATH", do_write_status=False, do_write_summary=False)
 
 # *** DEBUG HERE ***
 #get_multifits_file_status(cfg)

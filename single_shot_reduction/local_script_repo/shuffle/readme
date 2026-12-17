@@ -1,0 +1,3 @@
+This is a partial clone of the old hetdex_shuffle.
+It is modfied for use within the single_shot_reductions base and is now
+  disconnected from the original shuffle.
