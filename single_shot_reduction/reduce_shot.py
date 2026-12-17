@@ -3253,10 +3253,15 @@ def precheck(cfg):
 
 
         #warn if missing HTEDEX packages
-        pkgs=["hetdex_shuffle","vdrp"]
+        #pkgs=["hetdex_shuffle","vdrp"]
+        #remove hetdex_shuffle as now reduce_shot has directly incorporated the key parts
+        #and does not rely on hetdex_shuffle anymore
+        pkgs = ["vdrp"]
         for pkg in pkgs:
             if importlib.util.find_spec(pkg) is None:
                 print(f"Warn! You may need to manually install '{pkg}'")
+
+                #extra notes on specific packages
                 if pkg == "hetdex_shuffle":
                     install_help = """
                     for hetdex_shuffle (you need this BEFORE vdrp)
