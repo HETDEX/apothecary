@@ -3815,6 +3815,10 @@ def update_system_path(cfg):
         log(f"[{cfg.datevshot}] adding to PYTHONPATH: {add_path}")
         os.environ["PYTHONPATH"] = add_path + os.pathsep + os.environ.get("PYTHONPATH", "")
 
+        add_path = os.path.join(cfg.scriptdir,"shuffle")
+        os.environ['SSR_SHUFFLE'] = add_path
+        log(f"[{cfg.datevshot}] adding to SSR_SHUFFLE: {add_path}")
+
         rc = 0
     except:
         log(f"[{cfg.datevshot}] Exception in update_system_path: {traceback.format_exc()}")

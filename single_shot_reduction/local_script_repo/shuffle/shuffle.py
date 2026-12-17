@@ -21,10 +21,16 @@ import numpy
 
 import pyhetdex.het.fplane as fplane_parser
 
-from . import parang
+
+#local, in same folder
+import parang
+import findStars
+
+
+#from . import parang
 #from . import visualize
 #from .handle_local_catalogue import LocalCatalogue
-from . import findStars
+#from . import findStars
 from distutils.dir_util import mkpath
 import traceback
 

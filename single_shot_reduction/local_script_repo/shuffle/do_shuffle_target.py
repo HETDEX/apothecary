@@ -57,10 +57,15 @@ from six.moves import configparser
 
 import traceback
 
-from . import shuffle
-from . import parang
-from . import findStars
-#from . import __full_version__
+#local, in same folder
+import shuffle
+import parang
+import findStars
+
+# from . import shuffle
+# from . import parang
+# from . import findStars
+# #from . import __full_version__
 
 
 # replace the standard print with a version that warns to use logging instead
