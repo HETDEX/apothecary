@@ -1,4 +1,7 @@
-echo "New do_shuffle, using SSR_SHUFFLE = " $SSR_SHUFFLE
+
+echo "SSR do_shuffle, using PATH = " $PATH
+echo "SSR do_shuffle, using PYTHONPATH = " $PYTHONPATH
+echo "SSR do_shuffle, using SSR_SHUFFLE = " $SSR_SHUFFLE
 echo "calling with " "$@"
 python3 $SSR_SHUFFLE/do_shuffle_target.py "$@"
 

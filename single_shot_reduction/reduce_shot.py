@@ -1469,6 +1469,14 @@ def post_clean(cfg):
                     system_command(cfg,f"rm {fn}")
 
 
+            ####################################
+            # shuffle replacement and extras
+            ####################################
+            if safe_cd(cfg.cwd):
+                system_command(cfg,"rm -rf ./shuffle")
+                system_command(cfg, "rm -rf ./bin")
+
+
 
         if cfg.clean >= 2:  #more aggressive
 
@@ -3812,17 +3820,49 @@ def update_system_path(cfg):
     rc = -1
     try:
 
-        add_path = os.path.join(cfg.cwd_orig,LocalScriptRepo,"bin")
+        # local_script_dir
+        add_path = os.path.join(cfg.scriptdir,"bin")
         log(f"[{cfg.datevshot}] adding to PATH: {add_path}")
         os.environ["PATH"] = add_path + os.pathsep + os.environ.get("PATH", "")
 
-        add_path = os.path.join(cfg.cwd_orig,LocalScriptRepo,"shuffle")
+        #sciXXX
+        add_path = os.path.join(cfg.cwd, "bin")
+        log(f"[{cfg.datevshot}] adding to PATH: {add_path}")
+        os.environ["PATH"] = add_path + os.pathsep + os.environ.get("PATH", "")
+
+        # local_script_dir
+        add_path = os.path.join(cfg.scriptdir,"shuffle")
         log(f"[{cfg.datevshot}] adding to PYTHONPATH: {add_path}")
         os.environ["PYTHONPATH"] = add_path + os.pathsep + os.environ.get("PYTHONPATH", "")
 
+        #sciXXX
+        add_path = os.path.join(cfg.cwd, "shuffle")
+        log(f"[{cfg.datevshot}] adding to PYTHONPATH: {add_path}")
+        os.environ["PYTHONPATH"] = add_path + os.pathsep + os.environ.get("PYTHONPATH", "")
+
+
+        #local_script_dir
         add_path = os.path.join(cfg.scriptdir,"shuffle")
-        os.environ['SSR_SHUFFLE'] = add_path
+        #os.environ['SSR_SHUFFLE'] = add_path
         log(f"[{cfg.datevshot}] adding to SSR_SHUFFLE: {add_path}")
+
+        #sciXXX
+        add_path = os.path.join(cfg.cwd, "shuffle")
+        os.environ['SSR_SHUFFLE'] = add_path #want this one as the sciXXX version
+        log(f"[{cfg.datevshot}] adding to SSR_SHUFFLE: {add_path}")
+
+
+        #for debugging
+        with open("ssr_debug_environ.sh","w+") as f:
+            f.write(f"echo Setting SSR envrironment variables for {cfg.datevshot}\n")
+            f.write(f"export PATH={os.environ['PATH']}\n")
+            f.write(f"export PYTHONPATH={os.environ['PYTHONPATH']}\n")
+            f.write(f"export SSR_SHUFFLE={os.environ['SSR_SHUFFLE']}\n")
+            f.write(f"export SSR_fitradecsp={os.environ['SSR_fitradecsp']}\n")
+            f.write(f"export SSR_vred={os.environ['SSR_vred']}\n")
+            f.write(f"export SSR_vred3={os.environ['SSR_vred3']}\n")
+
+        os.chmod("ssr_debug_environ.py", 0o755)
 
         rc = 0
     except:

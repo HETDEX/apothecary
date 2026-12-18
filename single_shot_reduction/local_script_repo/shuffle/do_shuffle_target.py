@@ -557,6 +557,10 @@ def ifu_index(ifu_ids, ifuslot):
 
 
 def update_coords_for_proper_motion(ra, dec, epoch, log, args):
+
+    print(f"***** update_coords_for_proper_motion ***** testing\nargs: {args}",flush=True)
+    #print("***** update_coords_for_proper_motion ***** testing", flush=True)
+
     current_epoch = Time(datetime.datetime.now()).decimalyear
     if (args.pmRA is not None) and (args.pmDEC is not None):
         deltaRA = ((current_epoch - epoch) * args.pmRA /
@@ -571,7 +575,18 @@ def update_coords_for_proper_motion(ra, dec, epoch, log, args):
                  (deltaDE * 3600.))
         return ra, dec
     try:
-        pmcat = findStars.queryGAIA3(ra, dec, args.gaia2radius / 3600.) #DD 20260413 changed from queryGAIA2
+        #pmcat = findStars.queryGAIA3(ra, dec, args.gaia2radius / 3600.) #DD 20260413 changed from queryGAIA2
+        #this is only for VIRUS, so use the FoV
+        try:
+            #if we are using the larger size of the VIRUS FoV, we don't need the gaia2radius
+            boxsize = args.config.getfloat("General", "dfplane") #+ 2*args.gaia2radius/3600.
+            log.info(f"***** update_coords_for_proper_motion: boxsize from config: {boxsize}. ")
+                   #  f"Includes 2*args.gaia2radius/3600. = {2*args.gaia2radius/3600.}")
+        except:
+            boxsize = 0.366700 #just a bit larger (degrees) than VIRUS FoV
+            log.info(f"***** update_coords_for_proper_motion: boxsize default: {boxsize}. ")
+
+        pmcat = findStars.queryGAIA3(ra, dec, boxsize)  # DD 20260413 changed from queryGAIA2
         if not (pmcat is None or len(pmcat) == 0):
             c1 = SkyCoord(ra*u.deg, dec*u.deg, frame='icrs')
             deltaRA = ((epoch - 2000.) * pmcat[:, -2] /
