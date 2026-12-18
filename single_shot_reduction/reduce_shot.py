@@ -3853,7 +3853,8 @@ def update_system_path(cfg):
 
 
         #for debugging
-        with open("ssr_debug_environ.sh","w+") as f:
+        envsh_fn = "ssr_debug_environ.sh"
+        with open(envsh_fn,"w+") as f:
             f.write(f"echo Setting SSR envrironment variables for {cfg.datevshot}\n")
             f.write(f"export PATH={os.environ['PATH']}\n")
             f.write(f"export PYTHONPATH={os.environ['PYTHONPATH']}\n")
@@ -3862,7 +3863,11 @@ def update_system_path(cfg):
             f.write(f"export SSR_vred={os.environ['SSR_vred']}\n")
             f.write(f"export SSR_vred3={os.environ['SSR_vred3']}\n")
 
-        os.chmod("ssr_debug_environ.py", 0o755)
+        try:
+            os.chmod(envsh_fn, 0o755)
+        except:
+            log(f"[{cfg.datevshot}] failed to chmod on {envsh_fn}")
+
 
         rc = 0
     except:
