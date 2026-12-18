@@ -305,7 +305,7 @@ def queryGAIA3(ra, dec, boxsize, maxsources=-1):
                              'phot_bp_mean_mag', '_RAJ2000', '_DEJ2000',
                              'pmRA', 'pmDE'],
                     #vizier_server='vizier.cfa.harvard.edu',
-                    column_filters={"phot_bp_mean_mag":"15..24"},
+                    column_filters={"phot_bp_mean_mag":"15..21"},
                     row_limit=maxsources)
 
     log.info("Using vizier.cfa.harvard.edu mirror")
