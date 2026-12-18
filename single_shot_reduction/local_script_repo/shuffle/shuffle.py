@@ -1042,7 +1042,7 @@ def precache(args, data, start=1, stop=numpy.Inf):
         print("RA,DEC,PA,track = ", ra, dec)
 
         # get sources from sdss
-        print("[1] Retrieving sources from %s ..." %
+        print("[1] shuffle.py::precache() Retrieving sources from %s ..." %
               (config.get("General", "catalog")))
         if radius is None:
             radius = config.getfloat("General", "radius")
@@ -1253,7 +1253,7 @@ def do(args, data, radius=None, start=1, stop=numpy.Inf, orig_loc=None,
             else:
                 source_name = config.get("General", "catalog")
 
-            log.info("[2] Retrieving sources from %s ...", (source_name))
+            log.info("[2] shuffle.py::do() Retrieving sources from %s ...", (source_name))
             if radius is None:
                 radius = config.getfloat("General", "radius")
                 log.info(f"radius was None. Retrieved from config: Genera/radius =  {radius}")

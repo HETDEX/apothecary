@@ -277,8 +277,11 @@ def stars_inside_acam(ra, dec, oo, pa, config):
 
     return inside
 
-def queryGAIA3(ra, dec, boxsize, maxsources=10000):
+def queryGAIA3(ra, dec, boxsize, maxsources=-1):
     """
+    DD 20261218 maxsources=-1 sets no limit, though the server side may still limit
+    For the VIRUS FoV there can be 10s of thousands just by RA, Dec
+
     DD 20260413
      cloned from queryGAIA2, now for GAIA DR3
      changed phot_g_mean_mag t phot_bp_mean_mag as Gbp passband is ~3500-6500AA vs G as ~3500-10,000AA
@@ -308,6 +311,26 @@ def queryGAIA3(ra, dec, boxsize, maxsources=10000):
     vquery.VIZIER_SERVER = "vizier.cfa.harvard.edu"
 
     field = coord.SkyCoord(ra=ra, dec=dec, unit=(u.deg, u.deg), frame='fk5')
+
+    #I/355 are the stars in the main source catalog
+    #also:
+    # I/355
+    # 	Gaia DR3 Part 1: Main source (I/355/gaiadr3)	~1.81 billion sources; main astrometry, photometry (\u005c(G, G_{BP}, G_{RP}\u005c)), radial velocities, and astrophysical parameters.
+    # I/356
+    # 	Gaia DR3 Part 2: Extra-galactic	Quasars and galaxy candidates.
+    # I/357
+    # 	Gaia DR3 Part 3: Non-single stars	Astrometric, spectroscopic, and eclipsing binary solutions.
+    # I/358
+    # 	Gaia DR3 Part 4: Variability	~10.5 million variable sources across 24 variability classes.
+    # I/359
+    # 	Gaia DR3 Part 5: Solar System	~158,000 asteroids and planetary satellites.
+    # I/350
+    # 	Gaia EDR3 (I/350/gaiaedr3)	Early Data Release 3 astrometry and photometry.
+    # I/345
+    # 	Gaia DR2 (I/345/gaia2)	Data Release 2 main source table.
+    # J/A+A/649/A6
+    # 	Gaia Catalogue of Nearby Stars (GCNS)	Volume-limited sample within 100 parsecs (based on EDR3).
+
 
     D = vquery.query_region(field, width=("%fd" % boxsize),
                             catalog="I/355/gaiadr3")
@@ -361,269 +384,269 @@ def queryGAIA3(ra, dec, boxsize, maxsources=10000):
         oo.append([oid_a, oid_b, ra, dec, 0., g, 0., 0., 0., pmra, pmde])
     return numpy.array(oo)
 
-def queryGAIA2(ra, dec, boxsize, maxsources=10000):
-    """
-    DD 20260413
-    changed phot_g_mean_mag t phot_bp_mean_mag as Gbp passband is ~3500-6500AA vs G as ~3500-10,000AA
+# def queryGAIA2(ra, dec, boxsize, maxsources=10000):
+#     """
+#     DD 20260413
+#     changed phot_g_mean_mag t phot_bp_mean_mag as Gbp passband is ~3500-6500AA vs G as ~3500-10,000AA
+#
+#     Queries USNO_A2.
+#     ra  = center RA of field
+#     dec = center DEC of field
+#     radius = determines size of radius around ra/dec for which sources should
+#               be retrieved
+#     return array of stars with format
+#     IDa IDb RA DEC 0. B R 0. 0.
+#     """
+#     log = logging.getLogger('shuffle')
+#     log.debug("queryGAIA: ra      = %f ", ra)
+#     log.debug("queryGAIA: dec     = %f ", dec)
+#     log.debug("queryGAIA: boxsize = %f ", boxsize)
+#     log.info("queryGAIA2 using Gbp passband")
+#
+#     vquery = Vizier(columns=['Source', 'RA_ICRS', 'DE_ICRS',
+#                              'phot_bp_mean_mag', '_RAJ2000', '_DEJ2000',
+#                              'pmRA', 'pmDE'],
+#                     row_limit=maxsources)
+#
+#     field = coord.SkyCoord(ra=ra, dec=dec, unit=(u.deg, u.deg), frame='fk5')
+#     D = vquery.query_region(field, width=("%fd" % boxsize),
+#                             catalog="I/345/gaia2")
+#     try:
+#         Data = D[0]
+#     except Exception:
+#         return numpy.array([])
+#     oo = []
+#     g_i = 1.  # g-i color
+#     for i, obj in enumerate(Data['Source']):
+#         oid_a = Data['Source'][i]
+#         oid_b = 0
+#         ra = Data['_RAJ2000'][i]
+#         dec = Data['_DEJ2000'][i]
+#         pmra = Data['pmRA'][i]
+#         pmde = Data['pmDE'][i]
+#         #G = Data['Gmag'][i]
+#         G = Data['BPmag'][i]
+#         g = G + 0.0939 + 0.6758 * g_i + 0.04 * g_i**2 - 0.003 * g_i**3
+#         if numpy.any([j for j in Data.mask[i]]):
+#             continue
+#         oo.append([oid_a, oid_b, ra, dec, 0., g, 0., 0., 0., pmra, pmde])
+#     return numpy.array(oo)
 
-    Queries USNO_A2.
-    ra  = center RA of field
-    dec = center DEC of field
-    radius = determines size of radius around ra/dec for which sources should
-              be retrieved
-    return array of stars with format
-    IDa IDb RA DEC 0. B R 0. 0.
-    """
-    log = logging.getLogger('shuffle')
-    log.debug("queryGAIA: ra      = %f ", ra)
-    log.debug("queryGAIA: dec     = %f ", dec)
-    log.debug("queryGAIA: boxsize = %f ", boxsize)
-    log.info("queryGAIA2 using Gbp passband")
+#
+# def queryGAIA(ra, dec, boxsize, maxsources=10000):
+#     """
+#     Queries USNO_A2.
+#     ra  = center RA of field
+#     dec = center DEC of field
+#     radius = determines size of radius around ra/dec for which sources should
+#               be retrieved
+#     return array of stars with format
+#     IDa IDb RA DEC 0. B R 0. 0.
+#     """
+#     log = logging.getLogger('shuffle')
+#     log.debug("queryGAIA: ra      = %f ", ra)
+#     log.debug("queryGAIA: dec     = %f ", dec)
+#     log.debug("queryGAIA: boxsize = %f ", boxsize)
+#
+#     vquery = Vizier(columns=['Source', 'RA_ICRS', 'DE_ICRS',
+#                              'phot_g_mean_mag', '_RAJ2000', '_DEJ2000'],
+#                     row_limit=maxsources)
+#
+#     field = coord.SkyCoord(ra=ra, dec=dec,
+#                            unit=(u.deg, u.deg),
+#                            frame='fk5')
+#     Data = vquery.query_region(field, width=("%fd" % boxsize),
+#                                catalog="I/337/gaia")[0]
+#     oo = []
+#     g_i = 1.  # g-i color
+#     for i, obj in enumerate(Data['Source']):
+#         oid_a = Data['Source'][i]
+#         oid_b = 0
+#         ra = Data['_RAJ2000'][i]
+#         dec = Data['_DEJ2000'][i]
+#         G = Data['__Gmag_'][i]
+#         #G = Data['__BPmag_'][i]
+#         g = G + 0.0939 + 0.6758 * g_i + 0.04 * g_i**2 - 0.003 * g_i**3
+#         if numpy.any([j for j in Data.mask[i]]):
+#             continue
+#         oo.append([oid_a, oid_b, ra, dec, 0., g, 0., 0., 0.])
+#     return numpy.array(oo)
 
-    vquery = Vizier(columns=['Source', 'RA_ICRS', 'DE_ICRS',
-                             'phot_bp_mean_mag', '_RAJ2000', '_DEJ2000',
-                             'pmRA', 'pmDE'],
-                    row_limit=maxsources)
-
-    field = coord.SkyCoord(ra=ra, dec=dec, unit=(u.deg, u.deg), frame='fk5')
-    D = vquery.query_region(field, width=("%fd" % boxsize),
-                            catalog="I/345/gaia2")
-    try:
-        Data = D[0]
-    except Exception:
-        return numpy.array([])
-    oo = []
-    g_i = 1.  # g-i color
-    for i, obj in enumerate(Data['Source']):
-        oid_a = Data['Source'][i]
-        oid_b = 0
-        ra = Data['_RAJ2000'][i]
-        dec = Data['_DEJ2000'][i]
-        pmra = Data['pmRA'][i]
-        pmde = Data['pmDE'][i]
-        #G = Data['Gmag'][i]
-        G = Data['BPmag'][i]
-        g = G + 0.0939 + 0.6758 * g_i + 0.04 * g_i**2 - 0.003 * g_i**3
-        if numpy.any([j for j in Data.mask[i]]):
-            continue
-        oo.append([oid_a, oid_b, ra, dec, 0., g, 0., 0., 0., pmra, pmde])
-    return numpy.array(oo)
-
-
-def queryGAIA(ra, dec, boxsize, maxsources=10000):
-    """
-    Queries USNO_A2.
-    ra  = center RA of field
-    dec = center DEC of field
-    radius = determines size of radius around ra/dec for which sources should
-              be retrieved
-    return array of stars with format
-    IDa IDb RA DEC 0. B R 0. 0.
-    """
-    log = logging.getLogger('shuffle')
-    log.debug("queryGAIA: ra      = %f ", ra)
-    log.debug("queryGAIA: dec     = %f ", dec)
-    log.debug("queryGAIA: boxsize = %f ", boxsize)
-
-    vquery = Vizier(columns=['Source', 'RA_ICRS', 'DE_ICRS',
-                             'phot_g_mean_mag', '_RAJ2000', '_DEJ2000'],
-                    row_limit=maxsources)
-
-    field = coord.SkyCoord(ra=ra, dec=dec,
-                           unit=(u.deg, u.deg),
-                           frame='fk5')
-    Data = vquery.query_region(field, width=("%fd" % boxsize),
-                               catalog="I/337/gaia")[0]
-    oo = []
-    g_i = 1.  # g-i color
-    for i, obj in enumerate(Data['Source']):
-        oid_a = Data['Source'][i]
-        oid_b = 0
-        ra = Data['_RAJ2000'][i]
-        dec = Data['_DEJ2000'][i]
-        G = Data['__Gmag_'][i]
-        #G = Data['__BPmag_'][i]
-        g = G + 0.0939 + 0.6758 * g_i + 0.04 * g_i**2 - 0.003 * g_i**3
-        if numpy.any([j for j in Data.mask[i]]):
-            continue
-        oo.append([oid_a, oid_b, ra, dec, 0., g, 0., 0., 0.])
-    return numpy.array(oo)
-
-def queryUSNO_B1(ra, dec, boxsize, stellarity_sel=2, maxsources=10000):
-    """
-    Queries USNO_A2.
-    ra  = center RA of field
-    dec = center DEC of field
-    radius = determines size of radius around ra/dec for which sources should
-              be retrieved
-    return array of stars with format
-    IDa IDb RA DEC 0. B R 0. 0.
-    """
-    log = logging.getLogger('shuffle')
-    log.debug("queryUSNO_B1: ra      = %f ", ra)
-    log.debug("queryUSNO_B1: dec     = %f ", dec)
-    log.debug("queryUSNO_B1: boxsize = %f ", boxsize)
-
-    vquery = Vizier(columns=['USNO-B1.0', 'RAJ2000', 'DEJ2000',
-                             'B1s/g', 'B1mag', 'R1mag'],
-                    row_limit=maxsources)
-
-    field = coord.SkyCoord(ra=ra, dec=dec,
-                           unit=(u.deg, u.deg),
-                           frame='fk5')
-    Data = vquery.query_region(field, width=("%fd" % boxsize),
-                               catalog="I/284/out")[0]
-    oo = []
-    for i, obj in enumerate(Data['USNO-B1.0']):
-        oid_a, oid_b = aatof(obj.split(b'-'))
-        ra = Data['RAJ2000'][i]
-        dec = Data['DEJ2000'][i]
-        B = Data['B1mag'][i]
-        R = Data['R1mag'][i]
-        stellarity = Data['B1s_g'][i]
-        if numpy.any([j for j in Data.mask[i]]):
-            continue
-        if stellarity >= stellarity_sel:
-            oo.append([oid_a, oid_b, ra, dec, 0., B, R, 0., 0.])
-    return numpy.array(oo)
-
-
-def mastQuery(request):
-    server = 'mast.stsci.edu'
-
-    # Grab Python Version
-    version = ".".join(map(str, sys.version_info[:3]))
-
-    # Create Http Header Variables
-    headers = {"Content-type": "application/x-www-form-urlencoded",
-               "Accept": "text/plain",
-               "User-agent": "python-requests/" + version}
-
-    # Encoding the request as a json string
-    requestString = json.dumps(request)
-    requestString = urlencode(requestString)
-
-    # opening the https connection
-    conn = httplib.HTTPSConnection(server)
-
-    # Making the query
-    conn.request("POST", "/api/v0/invoke", "request="+requestString, headers)
-
-    # Getting the response
-    resp = conn.getresponse()
-    head = resp.getheaders()
-    content = resp.read().decode('utf-8')
-    # Close the https connection
-    conn.close()
-
-    return head, content
-
-
-def mastJson2Table(jsonObj):
-
-    dataTable = Table()
-    for col, atype in [(x['name'], x['type']) for x in jsonObj['fields']]:
-        if atype == 'string':
-            atype = 'str'
-        if atype == 'boolean':
-            atype = 'bool'
-        tcol = []
-        for x in jsonObj['data']:
-            col_val = x.get(col, None)
-            if col_val is None:
-                tcol.append(-999.)
-            else:
-                tcol.append(col_val)
-        dataTable[col] = numpy.array(tcol, dtype=atype)
-    return dataTable
-
-
-def queryTESS_IC(ra, dec, config, radius):
-    log = logging.getLogger('shuffle')
-    log.info('Looking for stars at %0.5f, %0.5f with radius %0.2f' % (ra, dec,
-                                                                      radius))
-    mashupRequest = {'service': 'Mast.Catalogs.Tic.Cone',
-                     'params': {'ra': ra,
-                                'dec': dec,
-                                'radius': radius},
-                     'format': 'json',
-                     'pagesize': 10000,
-                     'page': 1}
-
-    headers, outString = mastQuery(mashupRequest)
-
-    outData = json.loads(outString)
-
-    table = mastJson2Table(outData)
-    oo = []
-    sel = numpy.where(table['objType'] == 'STAR')[0]
-    # a = datetime.datetime.now()
-    # b = datetime.datetime(2000, 1, 1)
-    # tdiff = (a-b).total_seconds() / (365.24*3600.*24.)
-    # nsel = obj>-999.
-    # dra = ss[nsel, 12] / 1000. * tdiff
-    # ddec = ss[nsel, 13] / 1000. * tdiff
-    # ss[nsel, 2] = ss[nsel, 2] + dra
-    # ss[nsel, 3] = ss[nsel, 3] + ddec
-    for i, obj in enumerate(table[sel]):
-        f = '%018d' % int(obj['ID'])
-        oid_a = f[:9]
-        oid_b = f[9:]
-        ra = obj['ra']
-        dec = obj['dec']
-
-        if obj['gmag'] != -999.:
-            u = obj['umag']
-            g = obj['gmag']
-            r = obj['rmag']
-            i = obj['imag']
-            z = obj['zmag']
-        else:
-            u, r, i, z = (0., 0., 0., 0.)
-            if obj['Bmag'] > -999. and obj['Vmag'] > -999.:
-                B = obj['Bmag']
-                V = obj['Vmag']
-                g = V + 0.06 * (B-V) - 0.12
-            else:
-                T = obj['Tmag']
-                g = -1.054 + T * 1.19
-        oo.append([oid_a, oid_b, ra, dec, u, g, r, i, z, obj['Teff'],
-                   obj['mass'], obj['rad'], obj['pmRA'], obj['pmDEC']])
-    return numpy.array(oo, dtype=float)
-
-def panstarrs_query1(ra_deg, dec_deg, rad_deg, mindet=1,
-                    maxsources=30000,
-                    server=('https://catalogs.mast.stsci.edu/api/v0.1/'
-                            'panstarrs/dr2/mean.votable')):
-    """
-    Query Pan-STARRS DR1 @ MAST
-    parameters: ra_deg, dec_deg, rad_deg: RA, Dec, field
-                                          radius in degrees
-                mindet: minimum number of detection (optional)
-                maxsources: maximum number of sources
-                server: servername
-    returns: astropy.table object
-    """
-    r = requests.get(server, params={'ra': ra_deg, 'dec': dec_deg,
-                                     'radius': rad_deg, 'pagesize': maxsources,
-                                     'nDetections.gte': ('%d' % mindet),
-                                     'verify': False})
-
-    # write query data into local file
-    name = str(uuid.uuid4()) + '.xml'
-    outf = open(name, 'w')
-    outf.write(r.text)
-    outf.close()
-    # parse local file into astropy.table object
-    data = parse_single_table(name)
-    os.remove(name)
-    return data.to_table(use_names_over_ids=True)
-
-def panstarrs_query(ra_deg, dec_deg, rad_deg, mindet=1,
-                    maxsources=30000):
-    Pan = Catalogs.query_region("%s %s" % (ra_deg, dec_deg), radius=rad_deg, 
-                               catalog="Panstarrs") 
-    return Pan
+# # def queryUSNO_B1(ra, dec, boxsize, stellarity_sel=2, maxsources=10000):
+# #     """
+# #     Queries USNO_A2.
+# #     ra  = center RA of field
+# #     dec = center DEC of field
+# #     radius = determines size of radius around ra/dec for which sources should
+# #               be retrieved
+# #     return array of stars with format
+# #     IDa IDb RA DEC 0. B R 0. 0.
+# #     """
+# #     log = logging.getLogger('shuffle')
+# #     log.debug("queryUSNO_B1: ra      = %f ", ra)
+# #     log.debug("queryUSNO_B1: dec     = %f ", dec)
+# #     log.debug("queryUSNO_B1: boxsize = %f ", boxsize)
+# #
+# #     vquery = Vizier(columns=['USNO-B1.0', 'RAJ2000', 'DEJ2000',
+# #                              'B1s/g', 'B1mag', 'R1mag'],
+# #                     row_limit=maxsources)
+# #
+# #     field = coord.SkyCoord(ra=ra, dec=dec,
+# #                            unit=(u.deg, u.deg),
+# #                            frame='fk5')
+# #     Data = vquery.query_region(field, width=("%fd" % boxsize),
+# #                                catalog="I/284/out")[0]
+# #     oo = []
+# #     for i, obj in enumerate(Data['USNO-B1.0']):
+# #         oid_a, oid_b = aatof(obj.split(b'-'))
+# #         ra = Data['RAJ2000'][i]
+# #         dec = Data['DEJ2000'][i]
+# #         B = Data['B1mag'][i]
+# #         R = Data['R1mag'][i]
+# #         stellarity = Data['B1s_g'][i]
+# #         if numpy.any([j for j in Data.mask[i]]):
+# #             continue
+# #         if stellarity >= stellarity_sel:
+# #             oo.append([oid_a, oid_b, ra, dec, 0., B, R, 0., 0.])
+# #     return numpy.array(oo)
+#
+#
+# def mastQuery(request):
+#     server = 'mast.stsci.edu'
+#
+#     # Grab Python Version
+#     version = ".".join(map(str, sys.version_info[:3]))
+#
+#     # Create Http Header Variables
+#     headers = {"Content-type": "application/x-www-form-urlencoded",
+#                "Accept": "text/plain",
+#                "User-agent": "python-requests/" + version}
+#
+#     # Encoding the request as a json string
+#     requestString = json.dumps(request)
+#     requestString = urlencode(requestString)
+#
+#     # opening the https connection
+#     conn = httplib.HTTPSConnection(server)
+#
+#     # Making the query
+#     conn.request("POST", "/api/v0/invoke", "request="+requestString, headers)
+#
+#     # Getting the response
+#     resp = conn.getresponse()
+#     head = resp.getheaders()
+#     content = resp.read().decode('utf-8')
+#     # Close the https connection
+#     conn.close()
+#
+#     return head, content
+#
+#
+# def mastJson2Table(jsonObj):
+#
+#     dataTable = Table()
+#     for col, atype in [(x['name'], x['type']) for x in jsonObj['fields']]:
+#         if atype == 'string':
+#             atype = 'str'
+#         if atype == 'boolean':
+#             atype = 'bool'
+#         tcol = []
+#         for x in jsonObj['data']:
+#             col_val = x.get(col, None)
+#             if col_val is None:
+#                 tcol.append(-999.)
+#             else:
+#                 tcol.append(col_val)
+#         dataTable[col] = numpy.array(tcol, dtype=atype)
+#     return dataTable
+#
+#
+# def queryTESS_IC(ra, dec, config, radius):
+#     log = logging.getLogger('shuffle')
+#     log.info('Looking for stars at %0.5f, %0.5f with radius %0.2f' % (ra, dec,
+#                                                                       radius))
+#     mashupRequest = {'service': 'Mast.Catalogs.Tic.Cone',
+#                      'params': {'ra': ra,
+#                                 'dec': dec,
+#                                 'radius': radius},
+#                      'format': 'json',
+#                      'pagesize': 10000,
+#                      'page': 1}
+#
+#     headers, outString = mastQuery(mashupRequest)
+#
+#     outData = json.loads(outString)
+#
+#     table = mastJson2Table(outData)
+#     oo = []
+#     sel = numpy.where(table['objType'] == 'STAR')[0]
+#     # a = datetime.datetime.now()
+#     # b = datetime.datetime(2000, 1, 1)
+#     # tdiff = (a-b).total_seconds() / (365.24*3600.*24.)
+#     # nsel = obj>-999.
+#     # dra = ss[nsel, 12] / 1000. * tdiff
+#     # ddec = ss[nsel, 13] / 1000. * tdiff
+#     # ss[nsel, 2] = ss[nsel, 2] + dra
+#     # ss[nsel, 3] = ss[nsel, 3] + ddec
+#     for i, obj in enumerate(table[sel]):
+#         f = '%018d' % int(obj['ID'])
+#         oid_a = f[:9]
+#         oid_b = f[9:]
+#         ra = obj['ra']
+#         dec = obj['dec']
+#
+#         if obj['gmag'] != -999.:
+#             u = obj['umag']
+#             g = obj['gmag']
+#             r = obj['rmag']
+#             i = obj['imag']
+#             z = obj['zmag']
+#         else:
+#             u, r, i, z = (0., 0., 0., 0.)
+#             if obj['Bmag'] > -999. and obj['Vmag'] > -999.:
+#                 B = obj['Bmag']
+#                 V = obj['Vmag']
+#                 g = V + 0.06 * (B-V) - 0.12
+#             else:
+#                 T = obj['Tmag']
+#                 g = -1.054 + T * 1.19
+#         oo.append([oid_a, oid_b, ra, dec, u, g, r, i, z, obj['Teff'],
+#                    obj['mass'], obj['rad'], obj['pmRA'], obj['pmDEC']])
+#     return numpy.array(oo, dtype=float)
+#
+# def panstarrs_query1(ra_deg, dec_deg, rad_deg, mindet=1,
+#                     maxsources=30000,
+#                     server=('https://catalogs.mast.stsci.edu/api/v0.1/'
+#                             'panstarrs/dr2/mean.votable')):
+#     """
+#     Query Pan-STARRS DR1 @ MAST
+#     parameters: ra_deg, dec_deg, rad_deg: RA, Dec, field
+#                                           radius in degrees
+#                 mindet: minimum number of detection (optional)
+#                 maxsources: maximum number of sources
+#                 server: servername
+#     returns: astropy.table object
+#     """
+#     r = requests.get(server, params={'ra': ra_deg, 'dec': dec_deg,
+#                                      'radius': rad_deg, 'pagesize': maxsources,
+#                                      'nDetections.gte': ('%d' % mindet),
+#                                      'verify': False})
+#
+#     # write query data into local file
+#     name = str(uuid.uuid4()) + '.xml'
+#     outf = open(name, 'w')
+#     outf.write(r.text)
+#     outf.close()
+#     # parse local file into astropy.table object
+#     data = parse_single_table(name)
+#     os.remove(name)
+#     return data.to_table(use_names_over_ids=True)
+#
+# def panstarrs_query(ra_deg, dec_deg, rad_deg, mindet=1,
+#                     maxsources=30000):
+#     Pan = Catalogs.query_region("%s %s" % (ra_deg, dec_deg), radius=rad_deg,
+#                                catalog="Panstarrs")
+#     return Pan
 
 # def get_panstarrs_data(RA, DEC, SR, DB_USER, DB_PWD, DB_HOST, DB_DATABASE):
 #     try:
@@ -672,29 +695,29 @@ def panstarrs_query(ra_deg, dec_deg, rad_deg, mindet=1,
 #     else:
 #         return []
 #
-
-def queryPANSTARRS(ra, dec, radius, debug=False):
-    """
-    Queries PANSTARRS
-    """
-    T = panstarrs_query(ra, dec, radius/2.)
-    sel1 = (~T['gMeanPSFMag'].mask) * (~T['rMeanPSFMag'].mask) \
-        * (~T['iMeanPSFMag'].mask)
-    T = T[sel1]
-    S = numpy.zeros((len(T), 9))
-    for i, objid in enumerate(T['objID']):
-        objid = str(objid)
-        S[i, 0] = objid[:9]
-        S[i, 1] = objid[9:]
-    S[:, 2] = T['raMean']
-    S[:, 3] = T['decMean']
-    S[:, 4] = 0.0
-    S[:, 5] = numpy.where(T['gMeanPSFMag'] > 0.0, T['gMeanPSFMag'], 0.0)
-    S[:, 6] = numpy.where(T['rMeanPSFMag'] > 0.0, T['rMeanPSFMag'], 0.0)
-    S[:, 7] = numpy.where(T['iMeanPSFMag'] > 0.0, T['iMeanPSFMag'], 0.0)
-    S[:, 8] = numpy.where(T['zMeanPSFMag'] > 0.0, T['zMeanPSFMag'], 0.0)
-    return S
 #
+# def queryPANSTARRS(ra, dec, radius, debug=False):
+#     """
+#     Queries PANSTARRS
+#     """
+#     T = panstarrs_query(ra, dec, radius/2.)
+#     sel1 = (~T['gMeanPSFMag'].mask) * (~T['rMeanPSFMag'].mask) \
+#         * (~T['iMeanPSFMag'].mask)
+#     T = T[sel1]
+#     S = numpy.zeros((len(T), 9))
+#     for i, objid in enumerate(T['objID']):
+#         objid = str(objid)
+#         S[i, 0] = objid[:9]
+#         S[i, 1] = objid[9:]
+#     S[:, 2] = T['raMean']
+#     S[:, 3] = T['decMean']
+#     S[:, 4] = 0.0
+#     S[:, 5] = numpy.where(T['gMeanPSFMag'] > 0.0, T['gMeanPSFMag'], 0.0)
+#     S[:, 6] = numpy.where(T['rMeanPSFMag'] > 0.0, T['rMeanPSFMag'], 0.0)
+#     S[:, 7] = numpy.where(T['iMeanPSFMag'] > 0.0, T['iMeanPSFMag'], 0.0)
+#     S[:, 8] = numpy.where(T['zMeanPSFMag'] > 0.0, T['zMeanPSFMag'], 0.0)
+#     return S
+# #
 # def queryPANSTARRS_LOCAL(ra, dec, radius, config, debug=False):
 #     """
 #     Queries PANSTARRS
@@ -717,80 +740,80 @@ def queryPANSTARRS(ra, dec, radius, debug=False):
 #     S[:, 8] = numpy.where(T['zMeanPSFMag'] > 0.0, T['zMeanPSFMag'], 0.0)
 #     return S
 #
-
-def queryUSNO_A2(ra, dec, radius, debug=False):
-    """
-    Queries USNO_A2.
-    ra  = center RA of field
-    dec = center DEC of field
-    radius = determines size of radius around ra/dec for which sources should
-              be retrieved
-    return array of stars with format
-    IDa IDb RA DEC 0. B R 0. 0.
-    """
-    log = logging.getLogger('shuffle')
-    log.debug("queryUSNO_A2: ra      = %f ", ra)
-    log.debug("queryUSNO_A2: dec     = %f ", dec)
-    log.debug("queryUSNO_A2: radius = %f ", radius)
-
-    usno_a2_name = 'The USNO-A2.0 Catalogue (Monet+ 1998) 1'
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        result = vos_catalog.call_vo_service('conesearch_good', verbose=False,
-                                             kwargs={'RA': ra, 'DEC': dec,
-                                                     'SR': radius, 'VERB': 1,
-                                                     'cftype': 'ASCII'},
-                                             catalog_db=usno_a2_name)
-    Data = result.array.data
-    oo = []
-    for i, obj in enumerate(Data['USNO-A2.0']):
-        oid_a, oid_b = aatof(obj.split(b'-'))
-        ra = Data['RAJ2000'][i]
-        dec = Data['DEJ2000'][i]
-        B = Data['Bmag'][i]
-        V = Data['Rmag'][i]
-        g = V + 0.06 * (B-V) - 0.12
-        oo.append([oid_a, oid_b, ra, dec, 0., g, 0., 0., 0.])
-
-    return numpy.array(oo)
-
-
-def query2MASS(ra, dec, radius, debug=False):
-    """
-    Queries 2MASS.
-    ra  = center RA of field
-    dec = center DEC of field
-    radius = determines size of radius around ra/dec for which sources should
-              be retrieved
-    return array of stars with format
-    IDa IDb RA DEC 0. J H K 0.
-    """
-    log = logging.getLogger('shuffle')
-    log.debug("query2MASS: ra      = %f ", ra)
-    log.debug("query2MASS: dec     = %f ", dec)
-    log.debug("query2MASS: radius = %f ", radius)
-
-    twomass_aspsc_name = '2MASS All-Sky Point Source Catalog 2'
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        result = vos_catalog.call_vo_service('conesearch_good', verbose=False,
-                                             kwargs={'RA': ra, 'DEC': dec,
-                                                     'SR': radius, 'VERB': 1,
-                                                     'cftype': 'ASCII'},
-                                             catalog_db=twomass_aspsc_name)
-
-    Data = result.array.data
-    oo = []
-    for i, obj in enumerate(Data['designation']):
-        oid_a, oid_b = aatof(obj.split(b'-'))
-        ra = Data['ra'][i]
-        dec = Data['dec'][i]
-        J = Data['j_m'][i]
-        H = Data['h_m'][i]
-        K = Data['k_m'][i]
-        oo.append([oid_a, oid_b, ra, dec, 0., J, H, K, 0.])
-
-    return numpy.array(oo)
+#
+# def queryUSNO_A2(ra, dec, radius, debug=False):
+#     """
+#     Queries USNO_A2.
+#     ra  = center RA of field
+#     dec = center DEC of field
+#     radius = determines size of radius around ra/dec for which sources should
+#               be retrieved
+#     return array of stars with format
+#     IDa IDb RA DEC 0. B R 0. 0.
+#     """
+#     log = logging.getLogger('shuffle')
+#     log.debug("queryUSNO_A2: ra      = %f ", ra)
+#     log.debug("queryUSNO_A2: dec     = %f ", dec)
+#     log.debug("queryUSNO_A2: radius = %f ", radius)
+#
+#     usno_a2_name = 'The USNO-A2.0 Catalogue (Monet+ 1998) 1'
+#     with warnings.catch_warnings():
+#         warnings.simplefilter("ignore")
+#         result = vos_catalog.call_vo_service('conesearch_good', verbose=False,
+#                                              kwargs={'RA': ra, 'DEC': dec,
+#                                                      'SR': radius, 'VERB': 1,
+#                                                      'cftype': 'ASCII'},
+#                                              catalog_db=usno_a2_name)
+#     Data = result.array.data
+#     oo = []
+#     for i, obj in enumerate(Data['USNO-A2.0']):
+#         oid_a, oid_b = aatof(obj.split(b'-'))
+#         ra = Data['RAJ2000'][i]
+#         dec = Data['DEJ2000'][i]
+#         B = Data['Bmag'][i]
+#         V = Data['Rmag'][i]
+#         g = V + 0.06 * (B-V) - 0.12
+#         oo.append([oid_a, oid_b, ra, dec, 0., g, 0., 0., 0.])
+#
+#     return numpy.array(oo)
+#
+#
+# def query2MASS(ra, dec, radius, debug=False):
+#     """
+#     Queries 2MASS.
+#     ra  = center RA of field
+#     dec = center DEC of field
+#     radius = determines size of radius around ra/dec for which sources should
+#               be retrieved
+#     return array of stars with format
+#     IDa IDb RA DEC 0. J H K 0.
+#     """
+#     log = logging.getLogger('shuffle')
+#     log.debug("query2MASS: ra      = %f ", ra)
+#     log.debug("query2MASS: dec     = %f ", dec)
+#     log.debug("query2MASS: radius = %f ", radius)
+#
+#     twomass_aspsc_name = '2MASS All-Sky Point Source Catalog 2'
+#     with warnings.catch_warnings():
+#         warnings.simplefilter("ignore")
+#         result = vos_catalog.call_vo_service('conesearch_good', verbose=False,
+#                                              kwargs={'RA': ra, 'DEC': dec,
+#                                                      'SR': radius, 'VERB': 1,
+#                                                      'cftype': 'ASCII'},
+#                                              catalog_db=twomass_aspsc_name)
+#
+#     Data = result.array.data
+#     oo = []
+#     for i, obj in enumerate(Data['designation']):
+#         oid_a, oid_b = aatof(obj.split(b'-'))
+#         ra = Data['ra'][i]
+#         dec = Data['dec'][i]
+#         J = Data['j_m'][i]
+#         H = Data['h_m'][i]
+#         K = Data['k_m'][i]
+#         oo.append([oid_a, oid_b, ra, dec, 0., J, H, K, 0.])
+#
+#     return numpy.array(oo)
 
 #
 # def query_cwise(ra, dec, boxsize, debug=True, cachedir='cache'):
@@ -1090,7 +1113,8 @@ def getStars(sid, ra, dec,  pa, config, boxsize, catalog="SDSSDR9",
     log.info("getStars: boxsize = %f ", boxsize)
     try:
         log.info("Trying GAIA [getStars] ...")
-        pmcat = queryGAIA3(ra, dec, boxsize/2.)  #DD 20260413, changed from queryGAIA2
+        #pmcat = queryGAIA3(ra, dec, boxsize/2.)  #DD 20260413, changed from queryGAIA2
+        pmcat = queryGAIA3(ra, dec, boxsize)  # DD 20261218, drop the /2.
     except Exception:
         log.info("GAIA failed with exception.")
         log.info(traceback.format_exc())
@@ -1703,7 +1727,7 @@ def fastfindGuideWFSSol(ra, dec, pa, oo, config, inmagmax=0, debug=False):
     if len(ii[ii]) > 0:
         lguide_star2_cand = lguide_star2_cand[ii]
     else:
-        log.info("Insufficients stars in guide_star2 patrol region.")
+        log.info("[findStars.py::fastfindGuideWFSSol] Insufficients stars in guide_star2 patrol region.")
         return None
 
     if dpatrol_w1min < dpatrol_w1max:
@@ -2006,7 +2030,7 @@ def findGuideWFSSol(ra, dec, pa, oo, config, debug=True):
         lguide_star2_cand = lguide_star2_cand[ii]
     else:
         if debug:
-            print("Insufficients stars in guide_star2 patrol region.")
+            print("[findStars.py::findGuideWFSSol] Insufficients stars in guide_star2 patrol region.")
         return
 
     if dpatrol_w1min < dpatrol_w1max:
