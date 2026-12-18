@@ -299,7 +299,7 @@ def queryGAIA3(ra, dec, boxsize, maxsources=-1):
     log.info("queryGAIA: ra      = %f ", ra)
     log.info("queryGAIA: dec     = %f ", dec)
     log.info("queryGAIA: boxsize = %f ", boxsize)
-    log.info("queryGAIA3 with Vizier using Gbp passband")
+    log.info("queryGAIA3 with Vizier using Gbp passband, limit to 15 < g < 24")
 
     vquery = Vizier(columns=['Source', 'RA_ICRS', 'DE_ICRS',
                              'phot_bp_mean_mag', '_RAJ2000', '_DEJ2000',
